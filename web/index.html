@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Code Reviewer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top bar -->
+  <header class="appbar">
+    <div class="appbar-left">
+      <span class="logo">◢◤</span>
+      <span class="app-title">AI Code Reviewer</span>
+      <span class="app-badge">local · Ollama</span>
+    </div>
+    <div class="appbar-right">
+      <span class="status" id="status"><span class="sdot" id="sdot"></span><span id="stext">…</span></span>
+      <select id="modelSelect" class="mini-select"></select>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- Editor pane -->
+    <section class="pane editor-pane">
+      <div class="pane-bar">
+        <div class="pane-bar-left">
+          <select id="langSelect" class="mini-select">
+            <option value="auto">Auto-detect</option>
+            <option value="python">Python</option>
+            <option value="javascript">JavaScript</option>
+            <option value="typescript">TypeScript</option>
+            <option value="java">Java</option>
+            <option value="go">Go</option>
+            <option value="c++">C++</option>
+            <option value="sql">SQL</option>
+          </select>
+          <button class="link-btn" id="loadSample">Load sample</button>
+          <button class="link-btn" id="clearCode">Clear</button>
+        </div>
+        <button class="review-btn" id="reviewBtn">
+          <span class="rb-idle">▶ Review code</span>
+          <span class="rb-busy" hidden><span class="dots"></span> Reviewing…</span>
+        </button>
+      </div>
+      <div class="editor">
+        <div class="gutter" id="gutter">1</div>
+        <textarea id="code" spellcheck="false" placeholder="Paste your code here, pick a language, then click Review…"></textarea>
+      </div>
+    </section>
+
+    <!-- Results pane -->
+    <section class="pane results-pane">
+      <div class="results" id="results">
+        <div class="placeholder" id="placeholder">
+          <div class="ph-icon">🔍</div>
+          <h3>No review yet</h3>
+          <p>Paste some code (or <b>Load sample</b>) and hit <b>Review code</b>.<br>
+          You'll get findings with severity, line numbers, and fixes.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
