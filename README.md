@@ -1,28 +1,69 @@
 # 🔍 AI Code Reviewer
 
-Paste code, get an instant **structured review** — bugs, security holes,
-performance issues, and style problems — each with a **severity**, the **line
-number**, and a **suggested fix**. Runs 100% locally on
-[Ollama](https://ollama.com), no API keys.
+> Paste code, get an instant **structured review** — bugs, security holes, performance issues and style nits, each with a severity, line number and suggested fix. 100% local, no API keys.
 
-This is Project #3 of 4 in the LLM / RAG / agent track. It has a deliberately
-**different UI** from Projects #1–2: a clean, light **IDE / GitHub-style**
-layout — a code-editor pane on the left, a review report on the right.
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Ollama](https://img.shields.io/badge/Ollama-structured%20output-000000?logo=ollama&logoColor=white)
+![Status](https://img.shields.io/badge/status-complete-success)
 
-## How it works
+The code is sent to a local model constrained by a strict **JSON schema** (Ollama's
+structured-output feature), so it *must* return valid, parseable findings instead of
+free text. The result renders in a clean **IDE / GitHub-style** UI — a code-editor
+pane on the left, the review report on the right (a deliberately different look from
+the other projects in the series).
 
-The code is sent to a local model with a strict **JSON schema** (Ollama's
-structured-output feature), so the model is *forced* to return valid, parseable
-findings instead of free text:
+## 🖼️ Demo
+
+> 📸 *Add a screenshot or GIF of the review UI here (e.g. `docs/demo.png`).*
+
+## ✨ Features
+
+- **Schema-constrained output** — guaranteed valid JSON findings, never free text.
+- **Rich findings** — `severity` (critical → nit), `category` (bug / security / performance / style / …), `line`, `title`, `description`, `suggestion`.
+- **Catches real issues** — SQL injection, hardcoded secrets, resource leaks, divide-by-zero, functions that can return `None`, and more.
+- **IDE-style UI** — editor pane with line-number gutter + severity-sorted finding cards.
+- **100% local** — your code never leaves your machine.
+
+## 🧠 How it works
 
 ```
 code ─▶ reviewer.py ─▶ Ollama (format = JSON schema) ─▶ { verdict, summary, findings[] }
 ```
 
-Each finding has: `severity` (critical → nit), `category` (bug / security /
-performance / style / …), `line`, `title`, `description`, and `suggestion`.
+Because the model is forced to match the schema, the backend can parse and sort the
+findings by severity and the frontend can render them reliably.
 
-## Architecture
+## 🛠️ Tech stack
+
+**Python** · **FastAPI** · **Ollama** structured output (`llama3.2`) · vanilla **HTML/CSS/JS** (JetBrains Mono)
+
+## 🚀 Quick start
+
+**Prerequisites:** [Python 3.10+](https://www.python.org/downloads/) and [Ollama](https://ollama.com/download).
+
+```bash
+# 1. pull the model
+ollama pull llama3.2
+
+# 2. install
+git clone https://github.com/wazir01/ai-code-reviewer.git
+cd ai-code-reviewer
+python -m venv .venv
+.venv\Scripts\activate          # Windows  (macOS/Linux: source .venv/bin/activate)
+pip install -r requirements.txt
+
+# 3. run
+python -m uvicorn api:app --port 8002
+```
+
+Open **http://localhost:8002** (or double-click **`run.bat`** on Windows).
+
+**Try it:** click **Load sample** → **▶ Review code** (or `Ctrl+Enter`). On the bundled
+buggy sample it typically flags SQL injection, a hardcoded password, an unclosed file,
+a divide-by-zero, and a function that can return `None`.
+
+## 📁 Project structure
 
 | File | Role |
 |------|------|
@@ -31,37 +72,25 @@ performance / style / …), `line`, `title`, `description`, and `suggestion`.
 | `web/` | Light IDE-style frontend (`index.html`, `style.css`, `app.js`) |
 | `examples/` | A buggy sample file to try it on |
 
-## Setup & run
+## 📚 Concepts demonstrated
 
-Needs **Ollama** running with a model pulled (`ollama pull llama3.2`).
+Structured / schema-constrained LLM output · prompt engineering for consistency ·
+severity & category taxonomies · static-analysis-style UX · FastAPI backend design.
 
-```powershell
-cd c:\Users\sohai\Desktop\projects\03-ai-code-reviewer
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn api:app --port 8002
-```
+## 🔮 Roadmap — toward a real "PR bot"
 
-Open **<http://localhost:8002>** — or double-click **`run.bat`**.
+This is the review *engine*. To make it a GitHub bot, add a webhook that fetches a
+pull request's diff via the GitHub API, calls `review_code()` on it, and posts the
+findings back as PR comments. The hard part — producing good, structured reviews —
+already lives in `reviewer.py`.
 
-> Use `.\.venv\Scripts\python.exe` (not bare `python`) — Store stub + blocked
-> `.exe` shims on this machine.
+## 🧩 Part of a 4-project local-LLM series
 
-## Try it
-1. Click **Load sample** (loads buggy Python).
-2. Click **▶ Review code** (or press `Ctrl+Enter`).
-3. See the verdict, a severity summary, and a card per finding with its fix.
+| # | Project | Focus |
+|---|---------|-------|
+| 1 | [Chat With Your Docs](https://github.com/wazir01/chat-with-your-docs) | RAG over your documents |
+| 2 | [Multi-Tool AI Agent](https://github.com/wazir01/multi-tool-ai-agent) | Tool-calling agent |
+| **3** | **AI Code Reviewer** (this repo) | **Structured LLM output** |
+| 4 | [Evaluated RAG Pipeline](https://github.com/wazir01/evaluated-rag-pipeline) | RAG evaluation |
 
-On the sample it typically flags: SQL injection, a hardcoded password, a
-file left open, a divide-by-zero, and a function that can return `None`.
-
-## Notes on this machine
-- Default model **llama3.2 (3B)** reviews code far better than 1B. One review is
-  one model call (~10–30s on CPU; faster once the model is warm).
-
-## Extending toward a real "PR bot"
-This is the review *engine*. To make it a GitHub bot you'd add a webhook endpoint
-that, on a pull request, fetches the diff via the GitHub API, calls
-`review_code()` on it, and posts the findings back as PR comments — plus a
-deployed public URL and a GitHub App token. The hard part (producing good,
-structured reviews) already lives in `reviewer.py`.
+All four run **100% locally** via Ollama — no API keys, no cloud.
